@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Interactivo: Semáforo Psicosocial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .view-section { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .view-section.active { display: block; opacity: 1; }
+        
+        /* Estilos del semáforo interactivo */
+        .light-btn { transition: all 0.3s ease; filter: brightness(0.7); }
+        .light-btn:hover { filter: brightness(0.9); transform: scale(1.05); }
+        .light-btn.active { filter: brightness(1.1); transform: scale(1.1); box-shadow: 0 0 20px currentColor; border: 4px solid white; }
+        
+        .rojo { color: #ef4444; background-color: #ef4444; }
+        .amarillo { color: #f59e0b; background-color: #f59e0b; }
+        .verde { color: #10b981; background-color: #10b981; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <header class="bg-blue-900 text-white shadow-md z-10 sticky top-0">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i data-lucide="book-open-check" class="w-8 h-8 text-blue-300"></i>
+                <div>
+                    <h1 class="text-xl font-bold leading-tight">Guía Clínica y Operativa</h1>
+                    <p class="text-xs text-blue-200">Panel para Profesionales de Terreno</p>
+                </div>
+            </div>
+            
+            <nav class="flex overflow-x-auto w-full md:w-auto pb-2 md:pb-0 hide-scrollbar gap-2">
+                <button onclick="switchTab('triaje')" id="tab-triaje" class="nav-tab px-4 py-2 rounded-lg bg-blue-800 text-white font-medium text-sm flex items-center gap-2 whitespace-nowrap hover:bg-blue-700 transition-colors">
+                    <i data-lucide="activity" class="w-4 h-4"></i> Criterios Clínicos
+                </button>
+                <button onclick="switchTab('capacitacion')" id="tab-capacitacion" class="nav-tab px-4 py-2 rounded-lg bg-transparent text-blue-200 hover:text-white hover:bg-blue-800 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors">
+                    <i data-lucide="users" class="w-4 h-4"></i> Capacitación
+                </button>
+                <button onclick="switchTab('equipo')" id="tab-equipo" class="nav-tab px-4 py-2 rounded-lg bg-transparent text-blue-200 hover:text-white hover:bg-blue-800 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors">
+                    <i data-lucide="shield-half" class="w-4 h-4"></i> Cuidado del Equipo
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto w-full px-4 py-8">
+        
+        <!-- VISTA 1: CRITERIOS CLÍNICOS (TRIAJE) -->
+        <section id="view-triaje" class="view-section active">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Análisis de Criterios Clínicos</h2>
+                <p class="text-slate-600">Haga clic en los colores del semáforo para revisar los cuadros clínicos subyacentes y el protocolo de actuación que usted, como profesional, debe ejecutar al recibir una derivación.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8 items-start">
+                
+                <!-- El Semáforo -->
+                <div class="bg-slate-800 p-6 rounded-3xl flex lg:flex-col gap-6 justify-center shadow-xl lg:w-48 mx-auto w-full">
+                    <button onclick="selectLight('rojo')" id="light-rojo" class="light-btn rojo w-20 h-20 md:w-24 md:h-24 rounded-full mx-auto shadow-[inset_0_-4px_6px_rgba(0,0,0,0.4)] relative flex items-center justify-center">
+                        <i data-lucide="alert-triangle" class="w-8 h-8 text-white opacity-80"></i>
+                    </button>
+                    <button onclick="selectLight('amarillo')" id="light-amarillo" class="light-btn amarillo active w-20 h-20 md:w-24 md:h-24 rounded-full mx-auto shadow-[inset_0_-4px_6px_rgba(0,0,0,0.4)] relative flex items-center justify-center">
+                        <i data-lucide="heart-handshake" class="w-8 h-8 text-white opacity-80"></i>
+                    </button>
+                    <button onclick="selectLight('verde')" id="light-verde" class="light-btn verde w-20 h-20 md:w-24 md:h-24 rounded-full mx-auto shadow-[inset_0_-4px_6px_rgba(0,0,0,0.4)] relative flex items-center justify-center">
+                        <i data-lucide="info" class="w-8 h-8 text-white opacity-80"></i>
+                    </button>
+                </div>
+
+                <!-- Panel de Detalles Dinámico -->
+                <div id="details-panel" class="flex-1 bg-white rounded-2xl shadow-lg border-l-8 border-yellow-500 p-6 md:p-8 transition-colors duration-500 w-full">
+                    <!-- Contenido dinámico inyectado vía JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: CAPACITACIÓN -->
+        <section id="view-capacitacion" class="view-section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Metodología de Entrenamiento</h2>
+                <p class="text-slate-600">Guía para que el profesional capacite a los facilitadores de primera línea utilizando simulación (Role-Play).</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-4"><span class="font-bold text-blue-700">1</span></div>
+                    <h3 class="font-bold text-lg mb-2">Exposición</h3>
+                    <p class="text-sm text-slate-600">20 min. Explicación teórica rápida del semáforo y los principios de observar, escuchar y conectar.</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-4"><span class="font-bold text-blue-700">2</span></div>
+                    <h3 class="font-bold text-lg mb-2">Modelado</h3>
+                    <p class="text-sm text-slate-600">15 min. El profesional actúa como facilitador demostrando tono de voz, postura y frases clave.</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-4"><span class="font-bold text-blue-700">3</span></div>
+                    <h3 class="font-bold text-lg mb-2">Práctica Simulada</h3>
+                    <p class="text-sm text-slate-600">45 min. Voluntarios en tríos (Migrante, Facilitador, Observador) aplican casos prácticos.</p>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-xl mb-4 text-slate-800">Casos de Role-Play para Facilitadores</h3>
+            <div class="space-y-4">
+                <!-- Caso Verde -->
+                <details class="group bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <summary class="flex justify-between items-center font-medium cursor-pointer list-none p-5 bg-green-50/50 hover:bg-green-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            <span class="text-green-900 font-semibold">Caso de Práctica: Código Verde (Estrés Normativo)</span>
+                        </div>
+                        <span class="transition group-open:rotate-180">
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500"></i>
+                        </span>
+                    </summary>
+                    <div class="text-slate-600 mt-3 group-open:animate-fadeIn p-5 pt-0 border-t border-slate-100">
+                        <p class="mb-2"><strong>Contexto para el actor (Migrante):</strong> Acabas de llegar al punto de atención en Huaquillas. Llevas 3 días viajando. Estás muy cansado, te duele la espalda y se te humedecen los ojos de frustración, pero tu principal objetivo es saber dónde vas a dormir hoy con tu familia.</p>
+                        <p><strong>Objetivo del Facilitador:</strong> Validar el cansancio ("Se nota que ha sido un viaje duro"), ofrecer agua y conectar inmediatamente con el mapa de servicios (dirección del albergue más cercano). No ahondar innecesariamente en el trauma del viaje.</p>
+                    </div>
+                </details>
+
+                <!-- Caso Amarillo -->
+                <details class="group bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <summary class="flex justify-between items-center font-medium cursor-pointer list-none p-5 bg-yellow-50/50 hover:bg-yellow-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                            <span class="text-yellow-900 font-semibold">Caso de Práctica: Código Amarillo (Crisis Moderada)</span>
+                        </div>
+                        <span class="transition group-open:rotate-180">
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500"></i>
+                        </span>
+                    </summary>
+                    <div class="text-slate-600 mt-3 group-open:animate-fadeIn p-5 pt-0 border-t border-slate-100">
+                        <p class="mb-2"><strong>Contexto para el actor (Migrante):</strong> Perdiste tu teléfono en la ruta. Lloras incontrolablemente porque no te has comunicado con tu madre en Venezuela desde hace una semana. Respiras muy rápido (hiperventilas).</p>
+                        <p><strong>Objetivo del Facilitador:</strong> Aplicar PAP. Llevar a un lugar tranquilo. Hacer ejercicios de respiración conjunta. Decir: "Estás en un lugar seguro ahora". Una vez calmado, priorizar la necesidad: prestarle conectividad (Wi-Fi/llamada) e indicar que un profesional hablará con él en un momento (derivación diferida).</p>
+                    </div>
+                </details>
+
+                <!-- Caso Rojo -->
+                <details class="group bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <summary class="flex justify-between items-center font-medium cursor-pointer list-none p-5 bg-red-50/50 hover:bg-red-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span class="text-red-900 font-semibold">Caso de Práctica: Código Rojo (Emergencia)</span>
+                        </div>
+                        <span class="transition group-open:rotate-180">
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500"></i>
+                        </span>
+                    </summary>
+                    <div class="text-slate-600 mt-3 group-open:animate-fadeIn p-5 pt-0 border-t border-slate-100">
+                        <p class="mb-2"><strong>Contexto para el actor (Migrante):</strong> Tienes la mirada completamente perdida. Estás temblando severamente. Cuando te preguntan tu nombre, murmuras cosas incoherentes sobre personas que te están persiguiendo y dices que "ya no vale la pena seguir vivo".</p>
+                        <p><strong>Objetivo del Facilitador:</strong> Reconocer inmediatamente que no debe intervenir con PAP. Mantener una distancia segura pero no dejar sola a la persona. Hacer una señal discreta o usar la radio/teléfono para llamar inmediatamente al psicólogo clínico u oficial de protección.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- VISTA 3: CUIDADO DEL EQUIPO -->
+        <section id="view-equipo" class="view-section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Protección y Cuidado del Equipo</h2>
+                <p class="text-slate-600">Herramientas para mitigar el desgaste por empatía y trauma vicario en los voluntarios.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="bg-blue-100 p-2 rounded-lg"><i data-lucide="coffee" class="text-blue-600 w-6 h-6"></i></div>
+                        <h3 class="text-xl font-bold text-slate-800">Reuniones de Vaciado (Debriefing)</h3>
+                    </div>
+                    <p class="text-slate-600 mb-4 text-sm leading-relaxed">
+                        Como líder clínico, debe garantizar espacios quincenales de 45 minutos. El objetivo no es operativo, sino emocional.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"></i>
+                            <span class="text-sm text-slate-700"><strong>Normalizar el impacto:</strong> "Es normal que la historia de esa familia te haya quitado el sueño."</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"></i>
+                            <span class="text-sm text-slate-700"><strong>Revisar límites de competencia:</strong> Recordarles que su éxito no es "curar", sino escuchar y conectar con respeto.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"></i>
+                            <span class="text-sm text-slate-700"><strong>Técnica del caso difícil:</strong> Pedir que compartan el caso que más les costó soltar esa semana.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
+                        <i data-lucide="clipboard-check" class="w-5 h-5 text-blue-400"></i> Checklist Semanal del Líder
+                    </h3>
+                    <p class="text-slate-300 text-sm mb-6">Marque las acciones realizadas esta semana con su equipo de primera línea:</p>
+                    
+                    <div class="space-y-4">
+                        <label class="flex items-center gap-3 p-3 rounded-lg bg-slate-700/50 hover:bg-slate-700 cursor-pointer transition-colors">
+                            <input type="checkbox" class="w-5 h-5 rounded border-slate-500 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800 bg-slate-800">
+                            <span class="text-sm text-slate-200">Realicé rotación de personal en los puntos de mayor estrés.</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg bg-slate-700/50 hover:bg-slate-700 cursor-pointer transition-colors">
+                            <input type="checkbox" class="w-5 h-5 rounded border-slate-500 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800 bg-slate-800">
+                            <span class="text-sm text-slate-200">Identifiqué a un facilitador con fatiga por compasión y hablé en privado.</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg bg-slate-700/50 hover:bg-slate-700 cursor-pointer transition-colors">
+                            <input type="checkbox" class="w-5 h-5 rounded border-slate-500 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800 bg-slate-800">
+                            <span class="text-sm text-slate-200">Garantizamos las pausas activas e hidratación del equipo.</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg bg-slate-700/50 hover:bg-slate-700 cursor-pointer transition-colors">
+                            <input type="checkbox" class="w-5 h-5 rounded border-slate-500 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800 bg-slate-800">
+                            <span class="text-sm text-slate-200">Mapeo de servicios externos actualizado y compartido.</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Base de datos de contenido del semáforo
+        const contentData = {
+            rojo: {
+                colorClass: "border-red-500",
+                titleColor: "text-red-700",
+                iconColor: "text-red-500",
+                title: "Código Rojo: Emergencia Psiquiátrica o Protección",
+                description: "Situación crítica derivada por el facilitador de manera inmediata.",
+                cuadros: [
+                    "Episodio psicótico breve o estados disociativos agudos (ej. tras el cruce del Darién).",
+                    "Crisis suicida (ideación activa con plan o intento reciente).",
+                    "Trastorno de Estrés Postraumático (TEPT) con reviviscencia (flashbacks) incontrolable.",
+                    "Casos de VBG o Niñez No Acompañada."
+                ],
+                protocolo: [
+                    "<b>1. Relevo firme:</b> Asumir el caso apartando al voluntario de manera profesional.",
+                    "<b>2. Valoración de riesgo inminente:</b> Aplicar contención clínica y evaluar necesidad de MSP.",
+                    "<b>3. Activación de rutas:</b> Articular con Oficial de Protección, Dinapen o Fiscalía local."
+                ]
+            },
+            amarillo: {
+                colorClass: "border-yellow-500",
+                titleColor: "text-yellow-700",
+                iconColor: "text-yellow-500",
+                title: "Código Amarillo: Reacción Aguda al Estrés",
+                description: "Intervención PAP inicial por voluntario, derivación diferida al profesional.",
+                cuadros: [
+                    "Síndrome de Ulises (Estrés Crónico y Múltiple) exacerbado.",
+                    "Ataques de ansiedad / pánico moderados.",
+                    "Desbordamiento emocional por agotamiento de recursos de afrontamiento.",
+                    "Duelo migratorio complicado (pérdida reciente en ruta)."
+                ],
+                protocolo: [
+                    "<b>1. Supervisión en sombra:</b> Observar al facilitador aplicando PAP. Intervenir solo si se bloquea.",
+                    "<b>2. Entrevista de tamizaje:</b> Recibir a la persona estabilizada y realizar entrevista clínica de 15 min.",
+                    "<b>3. Plan de seguimiento:</b> Agendar atención psicológica breve (3-5 sesiones) o grupos de apoyo OIM."
+                ]
+            },
+            verde: {
+                colorClass: "border-green-500",
+                titleColor: "text-green-700",
+                iconColor: "text-green-500",
+                title: "Código Verde: Estrés Normativo",
+                description: "Manejado en su totalidad por el equipo de primera línea.",
+                cuadros: [
+                    "Tristeza reactiva normativa (nostalgia profunda pero funcional).",
+                    "Agotamiento físico extremo sin descompensación psicológica.",
+                    "Preocupaciones estrictamente instrumentales (dónde dormir, estatus migratorio)."
+                ],
+                protocolo: [
+                    "<b>1. Respaldo de información:</b> Asegurar que el equipo tenga el mapeo de servicios actualizado.",
+                    "<b>2. Evitar Iatrogenia:</b> Supervisar que no se medicalice ni patologice el sufrimiento normal.",
+                    "<b>3. Refuerzo positivo:</b> Felicitar al facilitador por el correcto manejo autónomo del caso."
+                ]
+            }
+        };
+
+        // Función para cambiar el contenido del panel dinámico
+        function selectLight(color) {
+            // Actualizar botones visualmente
+            document.querySelectorAll('.light-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`light-${color}`).classList.add('active');
+
+            // Actualizar panel
+            const panel = document.getElementById('details-panel');
+            const data = contentData[color];
+
+            // Animación suave (fade out -> change -> fade in)
+            panel.style.opacity = '0';
+            
+            setTimeout(() => {
+                panel.className = `flex-1 bg-white rounded-2xl shadow-lg border-l-8 ${data.colorClass} p-6 md:p-8 transition-opacity duration-300 w-full`;
+                
+                panel.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <i data-lucide="clipboard-list" class="w-6 h-6 ${data.iconColor}"></i>
+                        <h3 class="text-2xl font-bold ${data.titleColor}">${data.title}</h3>
+                    </div>
+                    <p class="text-slate-500 italic mb-6">${data.description}</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-bold text-slate-800 border-b border-slate-200 pb-2 mb-3">Cuadros Clínicos Probables</h4>
+                            <ul class="space-y-2">
+                                ${data.cuadros.map(item => `
+                                    <li class="flex items-start gap-2 text-sm text-slate-600">
+                                        <i data-lucide="microscope" class="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-slate-800 border-b border-slate-200 pb-2 mb-3">Protocolo del Profesional</h4>
+                            <ul class="space-y-3">
+                                ${data.protocolo.map(item => `
+                                    <li class="flex items-start gap-2 text-sm text-slate-700">
+                                        <i data-lucide="check-circle-2" class="w-5 h-5 ${data.iconColor} flex-shrink-0 mt-0.5"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons(); // Re-renderizar iconos inyectados
+                panel.style.opacity = '1';
+            }, 150);
+        }
+
+        // Función para cambiar entre pestañas de navegación principal
+        function switchTab(tabId) {
+            // Actualizar vista
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${tabId}`).classList.add('active');
+
+            // Actualizar estilos de los botones de navegación
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.remove('bg-blue-800', 'text-white');
+                el.classList.add('bg-transparent', 'text-blue-200');
+            });
+            const activeTab = document.getElementById(`tab-${tabId}`);
+            activeTab.classList.remove('bg-transparent', 'text-blue-200');
+            activeTab.classList.add('bg-blue-800', 'text-white');
+        }
+
+        // Inicializar con la luz amarilla encendida
+        window.onload = () => {
+            selectLight('amarillo');
+        };
+    </script>
+</body>
+</html>
